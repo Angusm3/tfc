@@ -3,7 +3,7 @@
 Files copied unchanged from `legacy-0.32/` (bits, audio) into this mod. A file is TFC's own when it is not byte-identical to a
 file the 2014 stock `cnc` mod shipped, and is not already provided by stock 20250330 `cnc` (`mods/tfc/bits`, `uibits` or the
 C&C content mixes). Sprites sit in `bits/` (mounted as `tfc|bits`); sounds sit in `audio/` (mounted as `tfc|audio`, added to
-`mod.yaml` by this change). Counts: 78 sprites, 86 sounds (79 .aud, 7 .wav), 0 UI art.
+`mod.yaml` by this change). Counts: 79 sprites, 86 sounds (79 .aud, 7 .wav), 0 UI art.
 
 Column "Used by in 0.32" lists the 0.32 data files whose text mentions the file's name (a name match, so rules files can appear
 for sprites whose name is also an actor name); "unused in 0.32" means no 0.32 yaml or lua file mentions it.
@@ -98,8 +98,9 @@ for sprites whose name is also an actor name); "unused in 0.32" means no 0.32 ya
 | audio/yeah.aud | sound (AUD) | voice set HijackerVoice (voices.yaml, now audio/tfc-voices.yaml) |
 | bits/aslr.shp | sprite (SHP) | factions/tfa/rules/army.yaml, factions/tfa/sequences/army.yaml, rules/ai.yaml |
 | bits/aslricon.shp | sprite (SHP) | factions/tfa/sequences/army.yaml |
-| bits/bdzr.shp | sprite (SHP) | factions/tfa/rules/army.yaml, factions/tfa/sequences/army.yaml, rules/ai.yaml, rules/husks.yaml |
-| bits/bdzricon.shp | sprite (SHP) | factions/tfa/sequences/army.yaml, rules/husks.yaml |
+| bits/bdzr.shp | sprite (SHP) | factions/tfa/rules/army.yaml, factions/tfa/sequences/army.yaml, rules/ai.yaml, rules/husks.yaml (art redrawn in PR 24 for this mod, no stock pixels; replaces the 0.32 file) |
+| bits/bdzricon.shp | sprite (SHP) | factions/tfa/sequences/army.yaml, rules/husks.yaml (art redrawn in PR 24 for this mod, no stock pixels; replaces the 0.32 file) |
+| bits/bdzrmuzzle.shp | sprite (SHP) | factions/tfa/sequences/army.yaml (new in PR 24, made for this mod, no stock pixels; not in 0.32) |
 | bits/cmbt.shp | sprite (SHP) | factions/tfa/rules/army.yaml, factions/tfa/sequences/army.yaml, rules/ai.yaml, rules/defaults.yaml |
 | bits/cmbticon.shp | sprite (SHP) | factions/tfa/sequences/army.yaml |
 | bits/ecdr.shp | sprite (SHP) | factions/nod/rules/army.yaml, factions/nod/sequences/army.yaml, rules/ai.yaml |
