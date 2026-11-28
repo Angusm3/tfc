@@ -76,6 +76,14 @@ jobs:
         with:
           dotnet-version: '6.0.x'
 
+      - name: Install mono
+        # The disk image also contains a mono build for old macOS versions, which needs msbuild.
+        # macos-13 had mono preinstalled; macos-15 does not.
+        run: |
+          brew install --cask mono-mdk || brew install mono
+          echo "/Library/Frameworks/Mono.framework/Versions/Current/Commands" >> "${GITHUB_PATH}"
+          msbuild -version || /Library/Frameworks/Mono.framework/Versions/Current/Commands/msbuild -version
+
       - name: Package Disk Image
         env:
           MACOS_DEVELOPER_IDENTITY: ${{ secrets.MACOS_DEVELOPER_IDENTITY }}
