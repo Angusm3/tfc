@@ -1,12 +1,30 @@
 name: Release Packaging
 
+# Tag push: build the packages and upload them to the GitHub release for that tag.
+#   The release must already exist (create it as a draft first); `gh release upload`
+#   finds a draft by its tag name even before the tag exists as a published release.
+# workflow_dispatch / packaging-test/** branch push: build the same packages but keep them
+#   as workflow artifacts (no release is touched). The version defaults to 0.40-test; a manual
+#   run can pass any version string, e.g. v0.40-rc1, to rehearse a tag build.
 on:
   push:
     tags:
     - '*'
+    branches:
+    - 'packaging-test/**'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version string to build (no release is created or touched)'
+        required: false
+        default: '0.40-test'
 
 permissions:
-  contents: write  #  for release creation (svenstaro/upload-release-action)
+  contents: write  #  for uploading to a release (gh release upload)
+
+env:
+  IS_TAG: ${{ startsWith(github.ref, 'refs/tags/') }}
+  PACKAGE_VERSION: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || (github.event.inputs.version || '0.40-test') }}
 
 jobs:
   linux:
@@ -21,26 +39,34 @@ jobs:
         with:
           dotnet-version: '6.0.x'
 
-      - name: Prepare Environment
-        run: echo "GIT_TAG=${GITHUB_REF#refs/tags/}" >> ${GITHUB_ENV}
-
       - name: Package AppImage
         run: |
           make engine
           mkdir -p build/linux
           sudo apt-get install -y desktop-file-utils
-          ./packaging/linux/buildpackage.sh "${GIT_TAG}" "${PWD}/build/linux"
+          ./packaging/linux/buildpackage.sh "${PACKAGE_VERSION}" "${PWD}/build/linux"
 
-      - name: Upload Packages
+      - name: Upload Packages to Release
+        if: env.IS_TAG == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          gh release upload ${{ github.ref_name }} build/linux/*
+          gh release upload "${{ github.ref_name }}" build/linux/*
+
+      - name: Upload Packages as Artifacts
+        if: env.IS_TAG != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-packages
+          path: build/linux/*
+          if-no-files-found: error
 
   macos:
     name: macOS Disk Image
-    runs-on: macos-13
+    # macos-13 has been retired by GitHub; macos-15 (arm64) is a current image.
+    # The packaging script builds a universal (x86_64 + arm64) app on either architecture.
+    runs-on: macos-15
     steps:
       - name: Clone Repository
         uses: actions/checkout@v6
@@ -49,9 +75,6 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '6.0.x'
-
-      - name: Prepare Environment
-        run: echo "GIT_TAG=${GITHUB_REF#refs/tags/}" >> ${GITHUB_ENV}
 
       - name: Package Disk Image
         env:
@@ -63,14 +86,23 @@ jobs:
         run: |
           make engine
           mkdir -p build/macos
-          ./packaging/macos/buildpackage.sh "${GIT_TAG}" "${PWD}/build/macos"
+          ./packaging/macos/buildpackage.sh "${PACKAGE_VERSION}" "${PWD}/build/macos"
 
-      - name: Upload Package
+      - name: Upload Package to Release
+        if: env.IS_TAG == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          gh release upload ${{ github.ref_name }} build/macos/*
+          gh release upload "${{ github.ref_name }}" build/macos/*
+
+      - name: Upload Package as Artifact
+        if: env.IS_TAG != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos-packages
+          path: build/macos/*
+          if-no-files-found: error
 
   windows:
     name: Windows Installers
@@ -86,7 +118,6 @@ jobs:
 
       - name: Prepare Environment
         run: |
-          echo "GIT_TAG=${GITHUB_REF#refs/tags/}" >> ${GITHUB_ENV}
           sudo apt-get update
           sudo apt-get install nsis wine64
 
@@ -94,11 +125,20 @@ jobs:
         run: |
           make engine
           mkdir -p build/windows
-          ./packaging/windows/buildpackage.sh "${GIT_TAG}" "${PWD}/build/windows"
+          ./packaging/windows/buildpackage.sh "${PACKAGE_VERSION}" "${PWD}/build/windows"
 
-      - name: Upload Packages
+      - name: Upload Packages to Release
+        if: env.IS_TAG == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          gh release upload ${{ github.ref_name }} build/windows/*
+          gh release upload "${{ github.ref_name }}" build/windows/*
+
+      - name: Upload Packages as Artifacts
+        if: env.IS_TAG != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-packages
+          path: build/windows/*
+          if-no-files-found: error
