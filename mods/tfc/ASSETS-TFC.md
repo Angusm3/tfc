@@ -87,9 +87,9 @@ for sprites whose name is also an actor name); "unused in 0.32" means no 0.32 ya
 | audio/obelpowr.wav | sound (WAV) | factions/nod/rules/army.yaml |
 | audio/obelray1.wav | sound (WAV) | weapons.yaml, weaponsV.yaml |
 | audio/prifle.wav | sound (WAV) | factions/nod/rules/army.yaml, weapons.yaml |
-| audio/SKS.wav | sound (WAV) | factions/tfa/rules/army.yaml, weapons.yaml |
+| audio/sks.wav | sound (WAV) | factions/tfa/rules/army.yaml, weapons.yaml |
 | audio/sup.aud | sound (AUD) | unused in 0.32 |
-| audio/SV98.wav | sound (WAV) | weapons.yaml |
+| audio/sv98.wav | sound (WAV) | weapons.yaml |
 | audio/tesla1.aud | sound (AUD) | weapons.yaml |
 | audio/tslachg2.aud | sound (AUD) | factions/tfa/rules/army.yaml |
 | audio/what.aud | sound (AUD) | voice set HijackerVoice (voices.yaml, now audio/tfc-voices.yaml) |

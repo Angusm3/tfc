@@ -940,7 +940,6 @@ Demolish:
 Heal:
 	ReloadDelay: 80
 	Range: 4c0
-	Report: heal2.aud
 	ValidTargets: Heal
 	Projectile: Bullet
 		Speed: 1c682

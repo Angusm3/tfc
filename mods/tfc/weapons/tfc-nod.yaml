@@ -3,7 +3,6 @@
 MiniTeslaZap:
 	ReloadDelay: 5
 	Range: 4c512
-	Report: itesatta.aud,itesat2a.aud,itesat2b.aud
 	Projectile: TeslaZap
 	Warhead@1Dam: SpreadDamage
 		Spread: 42
@@ -55,7 +54,6 @@ PRifle:
 Repair:
 	ReloadDelay: 60
 	Range: 4c0
-	Report: fixit1.aud
 	ValidTargets: Repair
 	Projectile: Bullet
 		Speed: 1c682
