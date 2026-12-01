@@ -3,7 +3,6 @@
 Colt45:
 	ReloadDelay: 5
 	Range: 7c0
-	Report: itanatta.aud,itanattb.aud
 	Projectile: Bullet
 		Speed: 1c682
 	Warhead@1Dam: SpreadDamage
@@ -20,7 +19,6 @@ Colt45:
 P90:
 	ReloadDelay: 8
 	Range: 7c0
-	Report: iseaatta.aud,iseaattb.aud
 	ValidTargets: Ground
 	Projectile: Bullet
 		Speed: 1c682

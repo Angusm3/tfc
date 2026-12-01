@@ -107,11 +107,23 @@ This changes balance for all three factions. Note the arc tower draws twice a Po
   the 2014 set), plus TFC's own two.
 - New packaging: Windows installers and portable zips, a macOS disk image and a Linux AppImage are
   built by the repository's workflow.
+- **Sound fixes**: the Forgotten rifle sound (`SKS`) plays again; the two Forgotten rifle sound files
+  are now named in lower case (`sks.wav`, `sv98.wav`) so they are found on Linux and macOS as well as
+  Windows. Weapons that named a sound file that does not exist in the Tiberian Dawn game files (the
+  Heal and Repair weapons, Tanya's pistol, the SEAL's P90, the mini Tesla and the Mammoth rockets)
+  no longer ask for it. They were silent in 0.32 too, and the game log no longer fills with
+  "missing sound" lines.
 
 ## Not yet tested
 
 Nobody has played 0.40 through. Checks done so far were automatic (the lint passes with no errors
 or warnings on all maps) and short test games of individual units.
+
+An automated play-test on 1 December 2026 (no mouse or keyboard input; scripted and AI-only games)
+found no crash and all three factions building and fighting. Click-driven play (sidebar, placement,
+selection, cursors, hotkeys), missions beyond their start, sound quality, balance and the
+installers remain untested. In one AI-only game the Nod AI lost its base to an early attack by
+minute 6, so balance between the AIs has not been tuned.
 
 - **"Shot Down" (`fgtn01`, the Forgotten mission)** has not been played past its start by a person.
   As in 0.32 the script has no win or lose condition.

@@ -266,7 +266,6 @@ Hrockets:
 LightTesla:
 	ReloadDelay: 30
 	Range: 4c512
-	Report: itesatta.aud,itesat2a.aud,itesat2b.aud
 	Projectile: TeslaZap
 	Warhead@1Dam: SpreadDamage
 		Spread: 42
@@ -282,7 +281,6 @@ LightTesla:
 MedTesla:
 	ReloadDelay: 40
 	Range: 4c512
-	Report: itesatta.aud,itesat2a.aud,itesat2b.aud
 	Projectile: TeslaZap
 	Warhead@1Dam: SpreadDamage
 		Spread: 42
@@ -298,7 +296,6 @@ MedTesla:
 HeavyTesla:
 	ReloadDelay: 50
 	Range: 4c512
-	Report: itesatta.aud,itesat2a.aud,itesat2b.aud
 	Projectile: TeslaZap
 	Warhead@1Dam: SpreadDamage
 		Spread: 42
@@ -645,7 +642,6 @@ Flamer:
 MammothRockets:
 	ReloadDelay: 15
 	Range: 10c0
-	Report: missile6.aud
 	ValidTargets: Ground
 	Burst: 10
 	Projectile: Missile
