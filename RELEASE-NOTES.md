@@ -76,6 +76,10 @@ used nothing. They now count. Positive is power produced, negative is power draw
 
 This changes balance for all three factions. Note the arc tower draws twice a Power Plant's output.
 
+- One mission, `gdi09`, started its Nod base in low power after this change (its SAM sites stopped firing
+  and its Obelisk went dark). That map now keeps the 0.32 power draw for its Tiberium Silos and Hand of Nod, so
+  it plays as before. All other missions were checked in game at mission start and were not affected. (PR #28)
+
 ### Weapons that can now hit aircraft (PRs #22, #23)
 
 - **17 weapons** listed aircraft as valid targets in 0.32 but could not actually damage one (16
