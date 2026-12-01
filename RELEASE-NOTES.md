@@ -93,6 +93,8 @@ This changes balance for all three factions. Note the arc tower draws twice a Po
   Technical, Heavy Tank, Forgotten SAM Site and the UH-1 Huey.
 - **New WarDozer sprite** (PR #24): a new vehicle sprite with ground shadow, team colour on the hull
   and a new muzzle flash and build icon, drawn to match the stock vehicles.
+- **WarDozer guns** (PR #25): both guns now aim (before, only the rear gun turned and the front gun
+  fired along the hull, unlike 0.32), the recoil is shorter and the selection box fits the new sprite.
 
 ### Other
 
@@ -112,8 +114,9 @@ or warnings on all maps) and short test games of individual units.
 - **Sound** and **balance** are untested. Balance in particular moves with the engine change and with
   the power and anti-air changes above.
 - **AI**: results are one game per setting.
-- The packaged installers, disk image and AppImage were built but only the Windows portable zip
-  was started (see the release page for the exact checks).
+- The Windows installers, macOS disk image and Linux AppImage were built by the workflow, but no
+  one has installed or run them. Only the 64-bit Windows portable zip was started, once: with no
+  game files it shows the "Install Content" prompt and does not crash. The macOS image is unsigned.
 
 ## Known gaps (also present in 0.32 unless said)
 
