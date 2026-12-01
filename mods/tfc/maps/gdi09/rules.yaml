@@ -144,3 +144,14 @@ BOAT:
 		InitialStance: AttackAnything
 	RejectsOrders:
 		Except: Attack
+
+# The building power change (27 Nov 2026) made the Silo and the Hand of Nod draw power (-10 and -20). This base makes 500 and needs 470
+# without them; with them it would draw 530 and start in low power (SAM sites and Obelisk offline, production slower). Zero here keeps
+# the mission's Nod base at normal power, as in 0.32.
+SILO:
+	Power:
+		Amount: 0
+
+HAND:
+	Power:
+		Amount: 0
