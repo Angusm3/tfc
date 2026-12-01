@@ -301,6 +301,7 @@ class CsvAndCompareTests(unittest.TestCase):
 # The port side (20250330): conversions, extractor, compare options, check
 # ==========================================================================
 import csv  # noqa: E402
+import re  # noqa: E402
 import shutil  # noqa: E402
 
 REPO = os.path.dirname(HERE)
@@ -688,7 +689,29 @@ class EngineBackedStockTests(unittest.TestCase):
         rc, out = quiet(T.cmd_check, ["E1", "--summary", "--jobs", "2"])
         self.assertEqual(rc, 0, out)
         self.assertIn("OK: every listed name is present", out)
-        rc, out = quiet(T.cmd_check, ["Colt45", "--summary", "--jobs", "2"])   # not a stock 20250330 weapon
+        # Colt45 is a shipped weapon now that the mod carries the ported 0.32 weapons, so make it missing in a
+        # throwaway copy of the mod (the weapon is renamed there) rather than rely on the real files lacking a name.
+        with tempfile.TemporaryDirectory(prefix="tfc-check-missing-") as d:
+            shutil.copytree(os.path.join(REPO, "mods", "tfc"), os.path.join(d, "mods", "tfc"),
+                            ignore=shutil.ignore_patterns("maps"))
+            shutil.copy(os.path.join(REPO, "mod.config"), d)
+            mod = os.path.join(d, "mods", "tfc", "mod.yaml")
+            with open(mod, newline="") as f:
+                text = f.read().replace("\r\n", "\n")
+            with open(mod, "w", newline="\n") as f:   # the copy has no maps
+                f.write("\n".join(l for l in text.split("\n") if not l.strip().startswith("tfc|maps")))
+            hits = 0
+            for root, _, files in os.walk(os.path.join(d, "mods", "tfc", "weapons")):
+                for fn in files:
+                    fp = os.path.join(root, fn)
+                    with open(fp, newline="") as f:
+                        wtext = f.read()
+                    if re.search(r"^Colt45:", wtext, re.M):
+                        hits += 1
+                        with open(fp, "w", newline="") as f:
+                            f.write(re.sub(r"^Colt45:", "Colt45Renamed:", wtext, flags=re.M))
+            self.assertEqual(hits, 1)
+            rc, out = quiet(T.cmd_check, ["Colt45", "--summary", "--jobs", "2", "--no-cache", "--repo", d, "--engine", ENGINE])
         self.assertEqual(rc, 1, out)
         self.assertIn("  - Colt45", out)
 
@@ -867,14 +890,18 @@ class RoundTripTests(unittest.TestCase):
         mod = os.path.join(cls.repo, "mods", "tfc", "mod.yaml")
         with open(mod, newline="") as f:
             text = f.read().replace("\r\n", "\n")
+        # zz-a-scramble.yaml comes first and the hand-written override after it, so the override has real work to do
+        text = cls._append(text, "Rules", "tfc|rules/zz-a-scramble.yaml")
         text = cls._append(text, "Rules", "tfc|rules/zz-roundtrip.yaml")
+        text = cls._append(text, "Weapons", "tfc|weapons/zz-a-scramble.yaml")
         text = cls._append(text, "Weapons", "tfc|weapons/zz-roundtrip.yaml")
         text = "\n".join(l for l in text.split("\n") if not l.strip().startswith("tfc|maps"))  # the copy has no maps
         with open(mod, "w", newline="\n") as f:
             f.write(text)
         cls.ac, cls.ar = T.read_csv(BASE_A)
         cls.wc, cls.wr = T.read_csv(BASE_W)
-        cls.put_files("", "")  # listed in mod.yaml, so they must exist; empty = pure stock
+        cls.put_files("", "")  # listed in mod.yaml, so they must exist; empty = no override
+        cls.write_scramble()
         eng = T.Engine(cls.repo, ENGINE, cache=False, jobs=4)
         stock, errs = eng.resolve("Rules", RT_ACTORS)
         assert not errs, errs
@@ -905,6 +932,22 @@ class RoundTripTests(unittest.TestCase):
                 last = i
         lines.insert(last + 1, "\t" + entry)
         return "\n".join(lines)
+
+    @classmethod
+    def write_scramble(cls):
+        """Start state: every sampled actor and weapon carries a value that is wrong on purpose.
+
+        The shipped mods/tfc now carries the ported 0.32 numbers (it did not when this proof was written: stock was
+        the plain modern game and every sampled actor differed from the baseline). Stock alone therefore no longer
+        shows that the compare can tell right from wrong, so the proof starts from a scrambled copy instead: HP 7 on
+        every actor, MinRange 5c0 on every weapon. Both fields are always written by the hand override, which must
+        undo them for test_2 to pass."""
+        actors = "\n".join("%s:\n\tHealth:\n\t\tHP: 7" % n for n in RT_ACTORS) + "\n"
+        weapons = "\n".join("%s:\n\tMinRange: 5c0" % n for n in RT_WEAPONS) + "\n"
+        with open(os.path.join(cls.repo, "mods", "tfc", "rules", "zz-a-scramble.yaml"), "w", newline="\n") as f:
+            f.write(actors)
+        with open(os.path.join(cls.repo, "mods", "tfc", "weapons", "zz-a-scramble.yaml"), "w", newline="\n") as f:
+            f.write(weapons)
 
     @classmethod
     def write_override(cls, wrong=None):
@@ -943,6 +986,7 @@ class RoundTripTests(unittest.TestCase):
         return quiet(T.cmd_compare, [BASE_A, BASE_W, a, w, "--ignore", ",".join(sorted(RT_IGNORE)), "--only", names])
 
     def test_1_stock_alone_differs_so_the_proof_is_not_vacuous(self):
+        # "stock alone" = the shipped files plus the scramble, with no hand override (see write_scramble)
         self.put_files("", "")
         try:
             rc, out = self.extract_and_compare()

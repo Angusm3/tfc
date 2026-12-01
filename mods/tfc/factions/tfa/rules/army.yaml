@@ -667,20 +667,26 @@ BDZR:
 		Turret: primary
 		Weapon: Dozergun
 		LocalOffset: 480,-100,40, 480,100,40
-		Recoil: 171
-		RecoilRecovery: 34
+		# Recoil was 171 (about 4 px: it slid each gun mount off its ring with the new sprite); now 43, about 1 px.
+		Recoil: 43
+		# RecoilRecovery was 34; now 17, scaled down with Recoil so the mount still settles in about 3 ticks.
+		RecoilRecovery: 17
 		MuzzleSequence: muzzle
 	Armament@SECONDARY:
 		Name: secondary
 		Turret: secondary
 		Weapon: Dozergun
 		LocalOffset: 480,-100,40, 480,100,40
-		Recoil: 171
-		RecoilRecovery: 34
+		# Recoil was 171 (about 4 px: it slid each gun mount off its ring with the new sprite); now 43, about 1 px.
+		Recoil: 43
+		# RecoilRecovery was 34; now 17, scaled down with Recoil so the mount still settles in about 3 ticks.
+		RecoilRecovery: 17
 		MuzzleSequence: muzzle
 	AttackMove:
 		Voice: Attack
 	AttackTurreted:
+		# Turrets was not set, so it defaulted to the rear gun only (primary) and the front gun fired wherever the hull pointed; now both turrets aim, as in the 2014 engine.
+		Turrets: primary, secondary
 		Voice: Attack
 	WithMuzzleOverlay:
 	WithSpriteTurret@PRIMARY:
@@ -692,7 +698,8 @@ BDZR:
 		OwnerType: InternalName
 		EffectiveOwnerFromOwner: true
 	Selectable:
-		DecorationBounds: 1194, 1194
+		# DecorationBounds was 1194, 1194 (for the old sprite); the new hull frame is 40x40 px, so the box is now 1365, 1280 (32 x 30 px).
+		DecorationBounds: 1365, 1280
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Structures (build-up: every image has a 'make' sequence; mgnst's is one frame)
