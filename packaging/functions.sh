@@ -20,6 +20,13 @@ install_mod_assemblies() {
 	RUNTIME="${4}"
 	ENGINE_PATH="${5}"
 
+	# TFC has no C# solution, so there are no mod assemblies to build. Without this the mono branch
+	# below deletes the engine's bin directory and then finds nothing to install from it.
+	if [ -z "$(find "${SRC_PATH}" -maxdepth 1 -name '*.sln')" ]; then
+		echo "No mod solution found; no mod assemblies to build."
+		return 0
+	fi
+
 	ORIG_PWD=$(pwd)
 	cd "${SRC_PATH}" || exit 1
 

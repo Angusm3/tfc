@@ -108,9 +108,9 @@ function build_platform()
 		echo "Mod version ${MOD_VERSION} will remain unchanged.";
 	fi
 
-	TAG_TYPE="${TAG%%-*}"
-	TAG_VERSION="${TAG#*-}"
-	BACKWARDS_TAG="${TAG_VERSION}-${TAG_TYPE}"
+	# rcedit only accepts a version that starts with a digit, so drop any leading letters
+	# (v0.40-rc1 -> 0.40-rc1, release-20250330 -> 20250330).
+	BACKWARDS_TAG="${TAG#"${TAG%%[0-9]*}"}"
 
 	# Create multi-resolution icon
 	convert "${ARTWORK_DIR}/icon_16x16.png" "${ARTWORK_DIR}/icon_24x24.png" "${ARTWORK_DIR}/icon_32x32.png" "${ARTWORK_DIR}/icon_48x48.png" "${ARTWORK_DIR}/icon_256x256.png" "${BUILTDIR}/${MOD_ID}.ico"

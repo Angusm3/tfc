@@ -1,13 +1,49 @@
 # The Forgotten Chapter (TFC)
 
-An OpenRA mod: a Tiberian Dawn (`cnc`) derivative with a third faction, the Forgotten.
+An OpenRA mod: a Tiberian Dawn (`cnc`) derivative with a third faction, the Forgotten, alongside
+GDI and Nod. It adds new units and structures for all three sides, the Forgotten's own units and
+buildings, a campaign mission for the Forgotten ("Shot Down") and a multiplayer map.
 
-This branch (`port/20250330` and its phase branches) is the port of TFC from OpenRA
-release-20141029 to **release-20250330**. The playable 0.32 version for the old engine lives on
-the `legacy/20141029` branch (tag `v0.32-final-20141029`).
+This is **version 0.40**, the first release on the current engine, **OpenRA release-20250330**. It
+is a port of the 0.32 mod, which ran on release-20141029. Everything 0.32 contained was carried
+over; see [RELEASE-NOTES.md](RELEASE-NOTES.md) for what was kept, what changed on purpose and what
+is not yet tested.
 
-Status after Phase 1: the loadable mod `mods/tfc` is **pure stock 20250330 `cnc`** with TFC
-title and metadata. No TFC rules, art or balance have been ported yet.
+The 0.32 version for the old engine is kept in this repository: branch `legacy/20141029`, tag
+`v0.32-final-20141029`, and (as porting source only) the `legacy-0.32/` folder on the port branch.
+
+## The three factions
+
+- **GDI**: the stock Tiberian Dawn GDI, plus TFC's Medic, Wolverine, Vulcan Turret, GDI
+  headquarters and the mixed-infantry APC variants.
+- **Nod**: the stock Tiberian Dawn Nod, plus the Mechanic, Elite Cadre, Special Forces trooper,
+  Nod headquarters (with a paradrop) and its supply aircraft.
+- **The Forgotten**: a full third faction (27 units and structures: militia, SMAW launcher,
+  sniper, combat engineer, hijacker, Technical, Heavy Tank, WarDozer, solar arrays, arc tower,
+  machine gun nest, SAM site, foxholes, Tiberium farm and more). It is selectable in the lobby and
+  in skirmish, and has its own AI.
+
+The AI bots (Cabal, Watson and HAL 9001) handle all three factions. Cabal also builds TFC's own GDI
+and Nod units. Stock Tiberian Dawn units that TFC never changed keep their 2014 (0.32) values.
+
+## Status and testing
+
+The port was built and checked mostly by tools: the lint (`make.cmd test`) passes with no errors
+and no warnings across all 118 maps, the mod loads, and individual units and structures were
+started up in test games. **No person has yet play-tested the port start to finish**, so 0.40 is
+published as a release candidate. Sound and balance are untested, AI results are one game per
+setting, and the Forgotten mission has not been played past its start by a person. The full list is
+in [RELEASE-NOTES.md](RELEASE-NOTES.md), under "Not yet tested".
+
+## Getting the game
+
+Packages are attached to the releases of this repository (Windows installer and portable zip, macOS
+disk image, Linux AppImage; the packaging workflow builds them). The mod needs the **original
+Tiberian Dawn game files**, which are not included. On first start choose "Manage Content" on the main
+menu (or the content prompt) and let the engine's content installer download them. The mod reads
+content from the Support folder `Content/cnc` (`Documents\OpenRA\Content\cnc` on Windows,
+`~/.config/openra/Content/cnc` on Linux), the same place stock OpenRA's Tiberian Dawn uses, so
+content already installed for stock OpenRA is reused.
 
 ## Repository layout
 
@@ -26,12 +62,13 @@ starts as stock, and porting adds TFC's delta to it.
 
 Per the plan (Q2 option a), stock files are copied into `mods/tfc` and TFC changes live in
 **separate override files**, so a stock file is not edited unless there is no alternative.
-`mods/tfc/mod.yaml` already lists every file the later phases need, as placeholder files that
-contain one comment line. Later workers fill the placeholders and **never edit `mod.yaml`**.
+`mods/tfc/mod.yaml` lists every override file. Most are filled now; a few remain as one-comment
+placeholders (`audio/tfc-music.yaml`, `chrome/tfc-layout.yaml`, `chrome/tfc-metrics.yaml`,
+`fluent/tfc-campaign.ftl`, `fluent/tfc-lua.ftl`) so a later change does not need to edit `mod.yaml`.
 
 Load order matters: every `tfc-*` file is listed after the stock files it overrides.
 
-| Area | Placeholder files (all under `mods/tfc/`) |
+| Area | Override files (all under `mods/tfc/`) |
 |---|---|
 | GDI | `factions/gdi/rules/army.yaml`, `factions/gdi/rules/assault_apc.yaml`, `factions/gdi/sequences/army.yaml` |
 | Nod | `factions/nod/rules/army.yaml`, `factions/nod/sequences/army.yaml` |
@@ -64,7 +101,14 @@ the engine's `mods/cnc-content`, not in this repo) and reads the C&C game files 
 folder `Content/cnc` (the same place stock `cnc` uses, so content already installed for stock
 OpenRA is reused). Otherwise use "Manage Content" on the main menu.
 
-## Build, check, run (Windows)
+## Build, check, run
+
+**Linux (and macOS):** install the .NET 6 SDK (or mono) and `make`, then from the repository root:
+`make all` (fetches and builds the engine), `make test` (the lint), `./launch-game.sh` (starts the
+game with `Game.Mod=tfc`). `make check-scripts` needs `lua5.1`. CI runs these on Ubuntu; they were
+not run by hand for this README, only by CI.
+
+**Windows:** the rest of this section.
 
 Needs the **.NET 6 SDK** (the engine's `net6.0` target). A newer SDK installed alongside also
 works for building (verified: SDK 10.0.402 building the 6.0 targets, 0 errors, only NETSDK1138 and
@@ -79,7 +123,7 @@ scripts and by running each one marked "ran":
 | `make.cmd test` | `utility.cmd tfc --check-yaml`: lint of rules, weapons, sequences, Fluent references and every map (ran; about 15 s). Exits 1 on errors. |
 | `make.cmd check` | Static C# checks (StyleCop, explicit interfaces). Only builds the engine here (no `.sln`). |
 | `make.cmd check-scripts` | `luac -p` over `mods/*/maps/*/*.lua`. Needs `luac.exe` (Lua 5.1) on PATH; not installed here, so **not run**. |
-| `make.cmd version [tag]` | Rewrites `Version:` in `mods/tfc/mod.yaml` from the git tag. For release time. |
+| `make.cmd version [tag]` | Rewrites `Version:` in `mods/tfc/mod.yaml` from the git tag. Packaging does this itself (`PACKAGING_OVERWRITE_MOD_VERSION="True"`); the committed value is `0.40-dev`. |
 | `make.cmd clean` | Cleans the engine build. |
 
 Direct tool commands:
@@ -107,7 +151,11 @@ warnings (for example unused Fluent keys) into errors. CI sets it.
 - Linux (mono): `make RUNTIME=mono check` and `test`.
 - Windows (.NET 6): `.\make.ps1 check`, `check-scripts`, `test`, warnings as errors.
 
-`.github/workflows/packaging.yml` builds Windows, macOS and Linux packages when a tag is pushed.
+`.github/workflows/packaging.yml` builds the Windows (installers and portable zips), macOS (unsigned
+unless signing secrets are set) and Linux (AppImage) packages. On a tag push it uploads them to the
+GitHub release for that tag, which must already exist (create it as a draft first). On a manual run
+(Actions tab, "Run workflow") or a push to a branch named `packaging-test/...` it builds the same
+packages as workflow artifacts and touches no release; the version defaults to `0.40-test`.
 
 ### Differences from the stock Mod SDK
 
@@ -116,7 +164,7 @@ warnings (for example unused Fluent keys) into errors. CI sets it.
   caught.
 - `mod.config`: `MOD_ID="tfc"`, `ENGINE_VERSION="release-20250330"`, `PACKAGING_COPY_CNC_DLL="True"`
   (the manifest loads `OpenRA.Mods.Cnc.dll`), and `PACKAGING_COPY_ENGINE_FILES` copies the engine's
-  `cnc-content` and `common-content` mods into packages (packaging itself is untested). TFC identity
-  strings are set.
+  `cnc-content` and `common-content` mods into packages. TFC identity strings are set, and the
+  installer, launcher and disk-image artwork in `packaging/artwork/` is TFC's (made from the mod icon).
 - The SDK's example mod, `OpenRA.Mods.Example` and `ExampleMod.sln` were removed (TFC has no C#).
 - `.gitattributes` keeps `* text=auto` (the SDK's `* text=lf` would also rewrite binary files).
